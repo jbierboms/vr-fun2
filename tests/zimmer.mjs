@@ -1,0 +1,8 @@
+import { setup, joinAll, play, shot, sleep } from './lib.mjs';
+const t = await setup(), [v, p] = t.pages; await joinAll(t); await play(t, 'zimmer'); await sleep(600); await shot(v, 't_zimmer_vr'); await shot(p, 't_zimmer_pc');
+await v.evaluate(() => { __game.prep = .1; }); await p.evaluate(() => { __game.prep = .1; }); await sleep(600);
+await p.evaluate(() => { __game.enter(11); __game.cdS = 0; }); t.check(await t.until(v, () => [...__game.ghost.values()][0].i === 11), 'Geist wechselt Gegenstand'); await sleep(300); await shot(p, 't_zimmer_ghost');
+const x0 = await v.evaluate(() => __game.things[11].it.o.position.toArray()); await p.keyboard.down('KeyD'); t.check(await t.until(v, x => { const p = __game.things[11].it.o.position; return Math.hypot(p.x - x[0], p.z - x[2]) > .5; }, 6000, x0), 'Gegenstand bewegt sich beim VR-Spieler'); await p.keyboard.up('KeyD');
+await p.keyboard.press('Space', { delay: 200 }); t.check(await t.until(p, () => __game.points >= 1, 4000), 'Rappeln gibt Punkte');
+const aim = i => v.evaluate(i => { const g = __game, o = g.things[i].it.o.position, d0 = g.vr.head.clone().sub(o); d0.y = 0; d0.setLength(1.7); g.vr.place(o.x + d0.x, 0, o.z + d0.z, 0); const d = o.clone(); d.y += g.things[i].h / 2; d.sub(g.vr.head).normalize(); g.vr.yaw = Math.atan2(-d.x, -d.z); g.vr.pitch = Math.asin(d.y); }, i);
+await aim(3); await sleep(200); await v.mouse.down(); t.check(await t.until(v, () => __game.battery === 4, 6000), 'falscher Gegenstand kostet Akku'); await v.mouse.up(); await aim(11); await sleep(200); await v.mouse.down(); await sleep(700); await shot(v, 't_zimmer_suck'); t.check(await t.until(p, () => __game.over, 6000), 'Geist eingesaugt, Runde vorbei'); await v.mouse.up(); await t.done();
