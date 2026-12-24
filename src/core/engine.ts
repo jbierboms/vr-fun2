@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { audio } from './audio';
+import { audio } from './audio'; import { isTouch } from './device';
 export interface Mood { top: string; bottom: string; fog?: [number, number]; sun?: number; sunColor?: string; sunDir?: [number, number, number]; amb?: number; ambSky?: string; ambGround?: string; shadow?: number }
 
 export class Engine {
@@ -12,8 +12,8 @@ export class Engine {
   renderOverride: (() => boolean) | null = null;
   constructor(canvas: HTMLCanvasElement) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.xr.enabled = true; r.xr.setReferenceSpaceType('local-floor');
-    this.scene.add(this.rig, this.sun, this.sun.target, this.hemi); this.rig.add(this.camera); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .03;
+    r.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.xr.enabled = true; r.xr.setReferenceSpaceType('local-floor');
+    this.scene.add(this.rig, this.sun, this.sun.target, this.hemi); this.rig.add(this.camera); this.sun.castShadow = true; this.sun.shadow.mapSize.setScalar(isTouch ? 1024 : 2048); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .03;
     const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } },
       vertexShader: 'varying float h; void main(){ h=normalize(position).y; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; }',
       fragmentShader: 'uniform vec3 a,b; varying float h; void main(){ gl_FragColor=vec4(mix(b,a,smoothstep(-.05,.55,h)),1.);\n#include <colorspace_fragment>\n}' });

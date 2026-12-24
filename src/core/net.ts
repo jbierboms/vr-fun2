@@ -27,7 +27,7 @@ async function local(code: string, cb: Cb): Promise<Transport> {
   return { id, send: (m, to) => post('m', m, to), leave: () => { post('bye'); ch.close(); } };
 }
 
-export interface Player { id: string; name: string; vr: boolean }
+export interface Player { id: string; name: string; vr: boolean; touch?: boolean }
 export class Net {
   t!: Transport; private h = new Map<string, Set<Handler>>(); onJoin = (_: string) => {}; onLeave = (_: string) => {}; onError = (_: string) => {}; private voices = new Map<string, HTMLAudioElement>(); private stream: MediaStream | null = null;
   constructor(public code: string, private isLocal: boolean) {}

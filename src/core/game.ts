@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Engine } from './engine'; import { Net, Handler, Player } from './net'; import { Hud, $ } from './hud'; import { VrPlayer, VrOpt } from './vrplayer'; import { PcPlayer, PcOpt } from './pcplayer'; import { World } from './physics'; import { VrAvatar, Humanoid, Smooth } from './avatar'; import { audio, Loop } from './audio'; import { label } from './panel'; import { disposeTree, bake } from './assets'; import { makeRng, Rng, fmtTime, r3 } from './util'; import { input } from './input';
 export type Winner = 'vr' | 'pc' | 'team' | 'none';
-export interface RoleInfo { name: string; goal: string; keys: string; vr?: string }
-export interface GameDef { id: string; title: string; kind: 'Gegeneinander' | 'Koop'; blurb: string; icon: string; color: string; vrRole: RoleInfo; pcRole: RoleInfo; variants?: string[]; variantRoles?: { vrRole: RoleInfo; pcRole: RoleInfo }[]; make: (c: Ctx) => Game }
+export interface RoleInfo { name: string; goal: string; keys: string; vr?: string; /** Steuerung am Handy */ touch?: string }
+export interface GameDef { id: string; title: string; kind: 'Gegeneinander' | 'Koop'; blurb: string; icon: string; color: string; vrRole: RoleInfo; pcRole: RoleInfo; /** PC-Rolle ist am Handy spielbar */ touch?: boolean; variants?: string[]; variantRoles?: { vrRole: RoleInfo; pcRole: RoleInfo }[]; make: (c: Ctx) => Game }
 export interface Ctx { e: Engine; net: Net; players: Player[]; vrId: string; pcIds: string[]; seed: number; round: number; variant: number; onEnd: (w: Winner, text: string) => void }
 
 /** Basis aller Minispiele. Die VR-Rolle ist Autoritaet: Sie entscheidet Regeln, Zeit und Sieg. */

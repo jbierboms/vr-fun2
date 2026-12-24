@@ -289,6 +289,57 @@ args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 want = [x for x in args if not x.startswith('-')]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 os.makedirs(SHOTS, exist_ok=True)
+G = 'magic'
+def band(a, r, w, z, col, seg=24): [a.box((2*math.pi*r/seg*1.06, w, .014), (math.cos(t)*r, math.sin(t)*r, z), col, (0, 0, math.degrees(t)+90), bevel=0, glow=True) for t in (2*math.pi*i/seg for i in range(seg))]; return a
+for i, (robe, hat, skin) in enumerate((('blue', 'navy', 'skin'), ('red', 'brick', 'skin2'), ('green2', 'green', 'skin'), ('purple', 'pink', 'skin2'))):
+    a = human(f'mage_{i+1}', G, 1.7, skin, shirt=robe, dress=True, hat='cone', extra=hat, sleeve=robe); a.use('head').cyl(.36, .035, (0, .01, 1.5), hat, seg=10)
+    if i % 2 == 0: a.box((.12, .1, .34), (0, -.18, .97), 'white', bevel=.02, taper=(2.4, 1))
+    a.use('body').cyl(.215, .06, (0, 0, .8), 'gold', seg=9)
+a = new('fireball', G); a.ball(.16, (0, 0, 0), 'glowy', glow=True, jitter=.12).ball(.2, (0, .06, 0), 'orange', (1, 1.1, 1), glow=True, jitter=.2)
+for x, z, l in ((0, .06, .55), (.1, -.05, .4), (-.1, -.03, .42)): a.rod((x, .1, z), (x*1.3, l, z*1.4), .1, 'glowr', .005, seg=5, glow=True)
+a = new('iceshard', G); a.rod((0, .04, 0), (0, -.3, 0), .085, 'glowc', .004, seg=6, glow=True).rod((0, .04, 0), (0, .2, 0), .085, 'sky', .004, seg=6, glow=True)
+a = new('manaball', G); a.ball(.1, (0, 0, 0), 'white', glow=True).lathe([(.15, -.02), (.17, 0), (.15, .02)], 'purple', seg=10, rot=(25, 20, 0), glow=True).lathe([(.15, -.02), (.17, 0), (.15, .02)], 'glowc', seg=10, rot=(-35, 60, 0), glow=True)
+a = new('boulder', G); a.ball(.36, (0, 0, 0), 'stone2', jitter=.18, sub=1)
+for r in ((90, 0, 20), (90, 40, 80), (20, 60, 0)): a.lathe([(.33, -.02), (.365, 0), (.33, .02)], 'purple', seg=9, rot=r, glow=True)
+a = new('sickle', G); a.prism([(1.5*math.sin(-1.15+i*.23), 1.5*math.cos(-1.15+i*.23)-1.2) for i in range(11)] + [(1.45*math.sin(1.1-i*.22), .824*math.cos(1.1-i*.22)-.924) for i in range(11)], .05, (0, 0, 0), 'glowg', rot=(-90, 0, 0), glow=True)
+a = new('bolt', G); pts = [(0, 0, 0), (.18, 0, .8), (-.12, 0, .9), (.15, .05, 1.9), (-.15, 0, 2), (.12, 0, 3.2), (-.1, 0, 3.3), (.1, 0, 5)]
+for p0, p1 in zip(pts, pts[1:]): a.rod(p0, p1, .05, 'glowy', .06, seg=5, glow=True)
+a = new('duelstone', G); a.lathe([(.4, -.9), (.62, -.25), (.66, 0)], 'stone2', seg=9, jitter=.03).cyl(.6, .04, (0, 0, 0), 'stone', seg=9); band(a, .44, .05, .038, 'glowc', 12)
+a = new('arena', G); a.lathe([(.5, -3.4), (1.7, -1.6), (2.5, -.5), (2.7, -.12)], 'stone2', seg=14, jitter=.07).cyl(2.7, .12, (0, 0, -.12), 'stone', seg=14, bevel=.02)
+for r, c in ((2.2, 'glowc'), (1.2, 'purple')): band(a, r, .07, 0, c, 28)
+for i, (x, y) in enumerate(ring(8, 1.7)): a.box((.2, .05, .012), (x, y, 0), 'glowc', (0, 0, i*45), bevel=0, glow=True).box((.05, .2, .012), (x, y, 0), 'glowc', (0, 0, i*45+30), bevel=0, glow=True)
+a = new('obelisk', G); a.box((.8, .8, .25), (0, 0, 0), 'stone2', bevel=.04).box((.55, .55, 2.6), (0, 0, .25), 'stone', bevel=.04, taper=.65).lathe([(.25, 0), (0, .35)], 'gold', (0, 0, 2.85), 4, (0, 0, 0)); [a.box((.16, .02, .05), (0, -.262+z*.035, z), 'glowc', (0, r, 0), bevel=0, glow=True) for z, r in ((.8, 40), (1.1, -40), (1.45, 0), (1.8, 60), (2.1, -30))]
+a = new('ruin', G); a.cyl(.45, .2, (0, 0, 0), 'stone2', seg=10).cyl(.33, 1.5, (0, 0, .2), 'stone', r2=.3, seg=10).lathe([(.3, 1.7), (.31, 1.85), (.12, 2.2)], 'stone', seg=10, jitter=.06).box((.5, .4, .3), (.75, -.2, 0), 'stone', (0, 12, 30), bevel=.04)
+
+G = 'city'
+def building(name, w, h, wall, trim, flat=True):
+    a = new(name, G); a.box((w, w, h), (0, 0, 0), wall, bevel=0).box((w+.3, w+.3, .5), (0, 0, 0), 'iron', bevel=.05).box((w+.3, w+.3, .35), (0, 0, h), trim, bevel=.05).box((w-.5, w-.5, .1), (0, 0, h+.3), 'dark', bevel=0)
+    fl = int((h-1)//2.6); n = int((w-1)//2.2)
+    for f_ in range(fl):
+        for i in range(n):
+            for sd in range(4):
+                lit = a.rng.random() < .2; u = (i-(n-1)/2)*2.2; z = 1.3+f_*2.6; q = w/2+.02; at = ((u, -q), (q, u), (u, q), (-q, u))[sd]
+                if f_ == 0 and i == n//2 and sd % 2 == 0: a.box((1.2, .1, 2.2), (at[0], at[1], 0), 'wood2', bevel=.02); continue
+                a.box((1.1, .08, 1.4) if sd % 2 == 0 else (.08, 1.1, 1.4), (at[0], at[1], z), 'yellow' if lit else 'black', bevel=0, glow=lit)
+    a.box((1.6, 1.2, 1), (w*.2, w*.15, h+.35), 'grey', bevel=.05).cyl(.5, 1.3, (-w*.25, -w*.2, h+.35), 'wood2', seg=8).rod((w*.3, -w*.3, h), (w*.3, -w*.3, h+2.5), .04, 'iron')
+building('bld_1', 10, 7, 'brick', 'cream'); building('bld_2', 10, 10, 'stone2', 'grey'); building('bld_3', 10, 13, 'navy', 'blue'); building('bld_4', 10, 5, 'dirt', 'woodl'); building('bld_5', 10, 9, 'iron', 'teal')
+for n_, c in (('car_1', 'red'), ('car_2', 'teal'), ('car_3', 'cream')):
+    a = new(n_, G); a.box((1.8, 4.2, .6), (0, 0, .35), c, bevel=.12).box((1.6, 2.2, .6), (0, .2, .92), 'black', bevel=.1, taper=.82).box((1.32, 1.75, .06), (0, .2, 1.5), c, bevel=.02)
+    [a.cyl(.36, .24, (sx*.92-.12, sy*1.35, .36), 'black', seg=9, rot=(0, 90, 0)) for sx in (-1, 1) for sy in (-1, 1)]; [a.box((.35, .05, .16), (sx*.6, -2.11, .6), 'cream', bevel=0).box((.35, .05, .14), (sx*.6, 2.11, .6), 'red', bevel=0) for sx in (-1, 1)]
+a = new('streetlamp', G); a.cyl(.16, .3, (0, 0, 0), 'iron', seg=7).rod((0, 0, .2), (0, 0, 4.6), .06, 'iron').rod((0, 0, 4.6), (0, -1.1, 4.8), .05, 'iron').box((.3, .6, .08), (0, -1.2, 4.72), 'iron', bevel=.02).box((.22, .5, .04), (0, -1.2, 4.68), 'glowy', glow=True, bevel=0)
+a = new('barrier', G); a.box((2, .55, 1), (0, 0, 0), 'stone', bevel=.05, taper=(1, .45)); [a.box((.35, .02, .25), (-.7+i*.7, -.21, .55), 'red', (-9, 0, 0), bevel=0) for i in range(3)]
+a = new('dumpster', G); a.box((1.9, 1.1, 1.1), (0, 0, .12), 'green2', bevel=.04, taper=(1.05, 1.1)).box((2.05, 1.25, .1), (0, 0, 1.22), 'dark', bevel=.02); [a.cyl(.1, .1, (sx*.75-.05, sy*.4, .1), 'black', seg=7, rot=(0, 90, 0)) for sx in (-1, 1) for sy in (-1, 1)]
+a = new('jammer', G); a.box((.9, .7, .8), (0, 0, 0), 'iron', bevel=.04).box((.7, .04, .4), (0, -.36, .25), 'dark', bevel=0).box((.12, .03, .12), (-.2, -.385, .4), 'glowr', bevel=0, glow=True).box((.3, .03, .08), (.12, -.385, .42), 'yellow', bevel=0).rod((.25, .1, .8), (.25, .1, 2.1), .025, 'steel').rod((-.25, .1, .8), (-.25, .1, 1.7), .025, 'steel').lathe([(.03, 0), (.28, .12)], 'grey', (.25, .02, 1.5), 9, (75, 0, 0))
+a = new('rifle', G); a.box((.055, .5, .09), (0, -.12, -.01), 'dark', bevel=.008).rod((0, -.37, .04), (0, -.62, .04), .014, 'iron').rod((0, -.6, .04), (0, -.7, .04), .022, 'black').box((.045, .07, .16), (0, .02, -.15), 'black', (15, 0, 0), bevel=.008).box((.04, .08, .2), (0, -.17, -.2), 'iron', (-10, 0, 0), bevel=.006).box((.045, .22, .1), (0, .24, -.045), 'dark', bevel=.01).box((.03, .16, .03), (0, -.1, .08), 'black', bevel=0).box((.04, .06, .05), (0, -.08, .1), 'iron', bevel=.006).box((.02, .01, .02), (0, -.05, .117), 'glowr', bevel=0, glow=True)
+a = new('drone', G); a.box((.5, .6, .18), (0, 0, 0), 'dark', bevel=.05).ball(.1, (0, -.25, -.06), 'black').box((.06, .03, .03), (0, .31, .08), 'glowr', bevel=0, glow=True)
+for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))): a.use('body').rod((sx*.2, sy*.2, .1), (sx*.62, sy*.62, .16), .03, 'iron').node(f'rotor{i}', (sx*.62, sy*.62, .2)).box((.7, .05, .015), (sx*.62, sy*.62, .2), 'grey', bevel=0)
+a = new('supply', G); a.box((.7, .7, .55), (0, 0, 0), 'green2', bevel=.04).box((.74, .16, .57), (0, 0, 0), 'dark', bevel=.01).box((.3, .02, .1), (0, -.36, .3), 'white', bevel=0).box((.1, .02, .3), (0, -.361, .2), 'white', bevel=0).node('chute', (0, 0, .5)); [a.rod((sx*.3, sy*.3, .5), (sx*.7, sy*.7, 1.9), .008, 'cream', seg=4) for sx in (-1, 1) for sy in (-1, 1)]; a.lathe([(1.1, 1.85), (.95, 2.25), (.5, 2.55), (0, 2.65)], 'orange', seg=10)
+a = new('rocket', G); a.rod((0, 0, 0), (0, 0, 1), .08, 'steel').lathe([(.08, 0), (0, -.25)][::-1], 'red', (0, 0, 0), 7); [a.box((.02, .3, .25), (0, 0, .8), 'red', (0, 0, r), bevel=0) for r in (0, 90)]; a.lathe([(.07, 1), (0, 1.7)], 'glowy', seg=6, glow=True)
+a = new('heli', G); a.box((1.7, 3.6, 1.6), (0, 0, .6), 'green2', bevel=.3).box((1.5, .6, .8), (0, -1.6, 1.2), 'black', bevel=.15).box((.4, 3.6, .45), (0, 3.2, 1.5), 'green2', bevel=.08, taper=.8).box((.12, .7, 1.1), (0, 4.8, 1.6), 'green2', bevel=.03).cyl(.15, .4, (0, 0, 2.2), 'iron', seg=7); [a.box((.1, 3, .08), (sx*.9, 0, 0), 'iron', bevel=.02).rod((sx*.9, -.8, .05), (sx*.6, -.8, .7), .04, 'iron').rod((sx*.9, .8, .05), (sx*.6, .8, .7), .04, 'iron') for sx in (-1, 1)]
+a.node('rotor', (0, 0, 2.6)).box((9, .22, .05), (0, 0, 2.6), 'dark', bevel=0).box((.22, 9, .05), (0, 0, 2.6), 'dark', bevel=0)
+a = human('trooper', G, 1.78, shirt='dark', pants='iron', shoes='black', hat='cap', extra='black', fat=1.1); a.use('head').box((.38, .06, .17), (0, -.17, 1.22), 'red', bevel=.01); a.use('body').box((.46, .34, .34), (0, 0, .85), 'wood2', bevel=.03)
+a.use('arm_R').box((.06, .1, .75), (-.25, -.08, .3), 'black', bevel=.01)
+
 sc = bpy.context.scene; groups = {}
 for a in A: groups.setdefault(a.group, []).append(a)
 for g, items in groups.items():

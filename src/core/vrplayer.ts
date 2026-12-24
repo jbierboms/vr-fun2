@@ -12,7 +12,7 @@ export class Hand {
   /** Haelt ein Objekt in Zeigerichtung (Taschenlampe, Staubsauger ...) */
   hold(o: THREE.Object3D) { o.position.copy(this.pos); o.quaternion.copy(this.aimQ); }
   buttons(grip: boolean, trig: boolean, a = false, pa = false) { this.gripDown = grip && !this.grip; this.gripUp = !grip && this.grip; this.trigDown = trig && !this.trig; this.trigUp = !trig && this.trig; this.grip = grip; this.trig = trig; this.aDown = a && !pa; }
-  track(dt: number, t: number) { this.hist.push({ p: this.pos.clone(), t }); while (this.hist.length > 7) this.hist.shift(); const a = this.hist[0], b = this.hist.at(-1)!; if (b.t - a.t > .001) this.vel.copy(b.p).sub(a.p).divideScalar(b.t - a.t); 
+  track(dt: number, t: number) { this.hist.push({ p: this.pos.clone(), t }); while (this.hist.length > 2 && this.hist[0].t < t - .1) this.hist.shift(); const a = this.hist[0], b = this.hist.at(-1)!; if (b.t - a.t > .001) this.vel.copy(b.p).sub(a.p).divideScalar(b.t - a.t); 
     this.curl += ((this.grip ? 1 : .12) - this.curl) * damp(22, dt); this.point += ((this.trig ? 1 : .08) - this.point) * damp(22, dt); curlHand(this.f, this.g, this.curl, Math.max(this.point, 0)); }
 }
 export function makeHand(side: 0 | 1) { const h = spawn('hand'); const g = new THREE.Group(); if (side === 0) h.scale.x = -1; g.add(h); return g; }

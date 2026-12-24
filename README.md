@@ -1,16 +1,20 @@
-# VR gegen PC
+# Riesen & Wichtel
 
-Sieben asymmetrische Minispiele für den Browser: Eine Person spielt in VR, bis zu vier am PC. Die Spieler sind direkt per WebRTC verbunden, ein eigener Server ist nicht nötig.
+Neun asymmetrische Minispiele für den Browser: Eine Person spielt in VR, bis zu vier am PC oder Handy. Die Spieler sind direkt per WebRTC verbunden, ein eigener Server ist nicht nötig.
 
-| Spiel | VR | PC | Art |
+| Spiel | VR | PC / Handy | Art |
 |---|---|---|---|
 | Steinblick | Besucher im Museum | Statue, die sich nur ungesehen bewegt | gegeneinander |
 | Lebendes Zimmer | Bewohner mit Geistersauger | Geist in den Möbeln | gegeneinander |
 | Hand Gottes | zwei riesige Hände | kleiner Held | zusammen |
 | Riese gegen Wichtel | Riese | Wichtel | gegeneinander |
 | Einbruch | Dieb | Hacker | zusammen |
-| Dungeon-Master | Held | Master mit Fallen und Monstern | gegeneinander |
+| Dungeon-Master 📱 | Held | Master mit Fallen und Monstern | gegeneinander |
 | Wer ist der Mensch? | sucht oder versteckt sich | versteckt sich oder sucht | gegeneinander |
+| Zauberduell 📱 | Erzmagier wehrt mit den Händen ab | Magier zeichnen Runen | gegeneinander |
+| Nachtfalke 📱 | Einsatzkraft in der Stadt | Drohne mit Wärmebild | zusammen |
+
+📱 = auch am Handy spielbar. Das gilt auch für den Dungeon-Master.
 
 Die Regeln stehen in `docs/spiele/` (Entwürfe, die Umsetzung weicht in Details ab) und vor jeder Runde im Spiel.
 
@@ -18,6 +22,8 @@ Die Regeln stehen in `docs/spiele/` (Entwürfe, die Umsetzung weicht in Details 
 1. Seite öffnen, Namen eingeben, Raum erstellen und den Link verschicken.
 2. In der Lobby Spiel und VR-Spieler wählen, dann starten.
 3. Mit Headset die Seite in dessen Browser öffnen und „VR starten“ drücken. Ohne Headset lässt sich die VR-Rolle mit Maus und Tastatur spielen.
+
+Mit dem Handy: QR-Code in der Lobby scannen. Nach einer Bildschirmsperre verbindet sich das Handy von selbst neu, eine laufende Runde ist für diesen Spieler dann aber vorbei.
 
 Im Headset: linker Stick läuft, rechter Stick dreht, Greiftaste greift, Trigger benutzt. Teleport statt Laufen gibt es in den Optionen.
 
@@ -29,6 +35,7 @@ npm run build      # fertige Seite in dist/
 tests/run.sh       # alle Tests, tests/run.sh hand:a nur einer
 ```
 WebXR und Mikrofon brauchen HTTPS (oder localhost). Mit `?local` in der Adresse verbinden sich Tabs desselben Browsers ohne Internet.
+`?touch` in der Adresse erzwingt die Handy-Steuerung, auch am PC.
 Die Tests brauchen Chromium unter `/usr/bin/chromium-browser`. Der Test `p2p` braucht Internet.
 
 ## Veröffentlichen auf GitHub Pages

@@ -5,13 +5,13 @@ export interface Loop { stop(): void; vol(v: number): void; at(p: THREE.Vector3)
 
 class AudioSys {
   ctx: AudioContext | null = null; master!: GainNode; music!: GainNode; buf = new Map<string, AudioBuffer>(); private wanted = new Set<() => void>();
-  volume = Number(localStorage.getItem('vol') ?? .8); musicOn = localStorage.getItem('music') !== '0';
+  private noOgg = false; volume = Number(localStorage.getItem('vol') ?? .8); musicOn = localStorage.getItem('music') !== '0';
   /** Muss aus einer Nutzeraktion heraus gerufen werden (Browserregel). */
   unlock() {
     if (this.ctx) { void this.ctx.resume(); return; }
     this.ctx = new AudioContext(); this.master = this.ctx.createGain(); this.master.gain.value = this.volume; this.master.connect(this.ctx.destination);
     this.music = this.ctx.createGain(); this.music.gain.value = this.musicOn ? .5 : 0; this.music.connect(this.master);
-    void Promise.all(names.map(async n => { try { const r = await fetch(`sounds/${n}.ogg`); this.buf.set(n, await this.ctx!.decodeAudioData(await r.arrayBuffer())); } catch (e) { console.warn('Sound', n, e); } })).then(() => { for (const f of [...this.wanted]) f(); this.wanted.clear(); });
+    void Promise.all(names.map(async n => { try { const get = async (x: string) => this.ctx!.decodeAudioData(await (await fetch(`sounds/${n}.${x}`)).arrayBuffer()); this.buf.set(n, await get(this.noOgg ? 'mp3' : 'ogg').catch(() => { this.noOgg = true; return get('mp3'); })); } catch (e) { console.warn('Sound', n, e); } })).then(() => { for (const f of [...this.wanted]) f(); this.wanted.clear(); });
   }
   setVolume(v: number) { this.volume = v; localStorage.setItem('vol', String(v)); if (this.ctx) this.master.gain.value = v; }
   setMusic(on: boolean) { this.musicOn = on; localStorage.setItem('music', on ? '1' : '0'); if (this.ctx) this.music.gain.value = on ? .5 : 0; }

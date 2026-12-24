@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const GROUPS = ['common', 'museum', 'living', 'god', 'village', 'heist', 'dungeon', 'party'];
+const GROUPS = ['common', 'museum', 'living', 'god', 'village', 'heist', 'dungeon', 'party', 'magic', 'city'];
 const templates = new Map<string, THREE.Object3D>();
 /** Zwei Materialien fuer alles: haelt die Draw Calls auf dem Headset niedrig. */
 export const matSolid = new THREE.MeshLambertMaterial({ vertexColors: true });

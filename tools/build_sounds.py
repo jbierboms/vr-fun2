@@ -91,13 +91,30 @@ S['potion'] = mix(*[(tone(sw(300+i*60, 500+i*80, .1), .1, 'sin', 3), i*.13) for 
 S['amb_dungeon'] = drone((29, 36, 41.2, 44), 12, 350, .5)
 # --- Party
 S['shot'] = rev(mix((noise(.35, 60, 9000)*env(.35, .0008, 11), 0), (tone(sw(200, 40, .3), .3)*.7, 0)), 1.4, .35); S['gasp'] = noise(.5, 600, 4500)*np.sin(np.pi*t_(.5)/.5)**2*.8+.3*tone(sw(400, 700, .5), .5, 'tri', 1, .2); S['tick'] = S['lock_tick']*.6
-QUIET = dict(amb_museum=.5, amb_living=.4, amb_meadow=.35, amb_dungeon=.55, mus_lobby=.5, mus_party=.6, mus_heist=.55, vacuum=.6, stone_drag=.7, step=.5, step_stone=.6, click=.5)
+# --- Zauberduell
+S['spell_fire'] = mix((noise(.7, 150, 2600)*np.sin(np.pi*np.minimum(t_(.7)/.7, 1)**.5)**2, 0), (tone(sw(160, 420, .5), .5, 'saw', 3, .05)*.3, 0)); S['spell_ice'] = rev(mix(*[(bell(N(m), .5), i*.05) for i, m in enumerate((88, 95, 91, 100))])*.6, .8, .3)
+S['thunder'] = rev(mix((noise(.12, 1500, 12000)*env(.12, .001, 5), 0), (noise(1.3, 30, 500)*env(1.3, .01, 4), .03), (tone(sw(90, 30, 1), 1, k=4), .03)), 1.4, .4); S['sickle'] = osc(sw(500, 900, .8), .8, 'tri')*np.sin(np.pi*t_(.8)/.8)*(.6+.4*np.sin(2*np.pi*14*t_(.8)))*.6+noise(.8, 2000, 7000)*np.sin(np.pi*t_(.8)/.8)*.3
+S['ward'] = rev(mix((bell(N(64), .8), 0), (bell(N(71), .8), .05), (tone(sw(200, 500, .3), .3, 'tri', 3)*.4, 0)), .8, .3); S['fizzle'] = mix((noise(.3, 800, 5000)*env(.3, .01, 5)*.6, 0), (tone(sw(500, 180, .3), .3, 'tri', 3)*.5, 0)); S['charge'] = osc(sw(180, 520, .9), .9, 'tri')*np.minimum(t_(.9)/.8, 1)*np.minimum((.9-t_(.9))/.05, 1)*.5
+def duel(p):
+    for bar, r in enumerate((38, 38, 34, 36, 38, 38, 43, 45)):
+        for i, o in enumerate((0, 1.5, 2, 3)): p(kick, bar*4+o, .7)
+        for i in range(8): p(tone(N(r+(0, 12, 7, 12)[i % 4]), .22, 'saw', 5), bar*4+i*.5, .28); p(hat, bar*4+i*.5+.25, .1)
+        for i, m in enumerate((24, 27, 31, 36, 34, 31)): p(bell(N(r+m+12), .6), bar*4+i*.66, .14)
+        for m in (12, 15, 19): p(tone(N(r+m+12), 1.8, 'tri', 2, .15), bar*4, .1)
+S['mus_duel'] = seq(126, 8, duel)
+# --- Nachtfalke
+S['rifle'] = mix((noise(.05, 900, 12000)*env(.05, .0005, 5), 0), (noise(.28, 80, 2200)*env(.28, .001, 7)*.8, 0), (tone(sw(210, 55, .16), .16)*.9, 0)); S['reload'] = mix((S['lock_tick'], 0), (S['wood']*.4, .12), (S['lock_tick'], .5), (noise(.05, 900, 6000)*env(.05, .001), .62)); S['dry'] = S['lock_tick']*.7
+S['explosion'] = rev(mix((noise(1.4, 25, 900)*env(1.4, .003, 5), 0), (noise(.3, 600, 7000)*env(.3, .001, 6)*.5, 0), (tone(sw(110, 24, 1), 1, k=4), 0)), 1.5, .4); S['flash'] = mix((noise(.25, 800, 14000)*env(.25, .0005, 6), 0), (tone(3200, 1.4, 'sin', 3)*.25, .05)); S['radio'] = mix((noise(.09, 1200, 5000)*env(.09, .003, 2)*.5, 0), (tone(1500, .07, 'sq', 2)*.4, .07), (tone(1900, .09, 'sq', 2)*.4, .15))
+d = 1.5; S['drone_hum'] = loop(sum(osc(f+3*np.sin(2*np.pi*4*t_(d)), d, 'saw') for f in (180, 183, 271))/3*.4+.1*noise(d, 500, 3000), .4); S['heli'] = loop(noise(1.9, 40, 1200)*(.15+np.maximum(0, np.sin(2*np.pi*10*t_(1.9)))**3), .4)
+d = 12; x = noise(d, 40, 420)*(.5+.3*np.sin(2*np.pi*2/d*t_(d)))+.1*osc(98, d); x = mix((x, 0), (tone(np.concatenate([sw(520, 760, .9), sw(760, 520, .9)]), 1.8, 'tri', 1, .5)[:int(1.8*SR)]*.05, 4))[:int(d*SR)]; S['amb_city'] = loop(x, 1)
+QUIET = dict(amb_museum=.5, amb_living=.4, amb_meadow=.35, amb_dungeon=.55, mus_lobby=.5, mus_party=.6, mus_heist=.55, amb_city=.4, drone_hum=.35, mus_duel=.5, vacuum=.6, stone_drag=.7, step=.5, step_stone=.6, click=.5)
 def save(n):
     x = S[n]; x = np.asarray(x, float); x = x/np.abs(x).max()*.89*QUIET.get(n, .85)
     if n not in LOOPS: x[-200:] *= np.linspace(1, 0, 200)
     w = f'/tmp/snd_{n}.wav'
     with wave.open(w, 'wb') as f: f.setparams((1, 2, SR, 0, 'NONE', '')); f.writeframes((x*32767).astype('<i2').tobytes())
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libvorbis', '-q:a', '3', f'{OUT}/{n}.ogg'], check=True); os.remove(w)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libvorbis', '-q:a', '3', f'{OUT}/{n}.ogg'], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libmp3lame', '-q:a', '5', f'{OUT}/{n}.mp3'], check=True); os.remove(w)   # Ersatz fuer aeltere iPhones ohne Ogg
 LOOPS = {n for n in S if n.startswith(('amb_', 'mus_')) or n in ('vacuum', 'stone_drag', 'alarm')}
 for n, x in S.items(): assert np.isfinite(x).all() and np.abs(x).max() > .01, n
 with cf.ThreadPoolExecutor(5) as ex: list(ex.map(save, S))

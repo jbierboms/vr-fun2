@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { Engine } from './core/engine'; import { spawn, bake, disposeTree } from './core/assets'; import { Humanoid } from './core/avatar'; import { label, Panel } from './core/panel'; import { VrPlayer } from './core/vrplayer'; import { audio } from './core/audio'; import { V, damp } from './core/util'; import type { Player } from './core/net'; import { GAMES } from './games';
-const ICON: Record<string, [string, number]> = { statue: ['statue', .55], zimmer: ['ghost', 1.3], hand: ['flag', .45], riese: ['house_a', .24], einbruch: ['safe', .6], dungeon: ['chest', .75], mensch: ['guest_5', .55] };
+const ICON: Record<string, [string, number]> = { statue: ['statue', .55], zimmer: ['ghost', 1.3], hand: ['flag', .45], riese: ['house_a', .24], einbruch: ['safe', .6], dungeon: ['chest', .75], mensch: ['guest_5', .55], duell: ['mage_1', .55], falke: ['drone', .8] };
 const CHARS = ['guest_1', 'guest_2', 'hero', 'guest_4', 'guest_5', 'guest_6', 'wichtel'];
 /** Schwebende Insel mit einem Sockel pro Spiel. Dient als Lobby und Hintergrund. */
 export class Lobby3D {
   g = new THREE.Group(); private icons: { o: THREE.Object3D; id: string }[] = []; private chars = new Map<string, Humanoid>(); private a = 0; vr: VrPlayer | null = null; panel = new Panel(2.6, 1.7, 1100); private beam: THREE.Mesh; onPick = (_: string) => {}; selected = ''; clouds: THREE.Object3D[] = [];
   constructor(private e: Engine) {
     e.scene.add(this.g); e.mood({ top: '#4aa3d8', bottom: '#d9f1f7', fog: [30, 90], sun: 2.4, amb: 1.6, shadow: 9 });
-    const s = new THREE.Group(); this.g.add(s); spawn('island', s); GAMES.forEach((g, i) => { const a = -Math.PI / 2 + (i - 3) * .52, x = Math.cos(a) * 4.3, z = Math.sin(a) * 4.3; spawn('pedestal', s, x, 0, z, 0, .8); const [m, k] = ICON[g.id]; const o = spawn(m, this.g, x, .78, z, Math.atan2(-x, -z), k); this.icons.push({ o, id: g.id }); });
+    const s = new THREE.Group(); this.g.add(s); spawn('island', s); GAMES.forEach((g, i) => { const a = -Math.PI / 2 + (i - (GAMES.length - 1) / 2) * (3.4 / GAMES.length), x = Math.cos(a) * 4.3, z = Math.sin(a) * 4.3; spawn('pedestal', s, x, 0, z, 0, .8); const [m, k] = ICON[g.id]; const o = spawn(m, this.g, x, .78, z, Math.atan2(-x, -z), k); this.icons.push({ o, id: g.id }); });
     for (const [n, x, z, k] of [['tree', 5, 2.4, 1.1], ['tree', -5, 2.2, 1], ['pine', -5.5, .4, 1], ['pine', 5.6, .3, .9], ['bush', 4.2, 3.6, 1], ['rock', -4, 3.8, .8], ['pine', 3.2, 4.7, .8]] as const) spawn(n, s, x, 0, z, x, k); bake(s);
     for (let i = 0; i < 9; i++) { const c = spawn('cloud', this.g, Math.cos(i * 2.4) * (16 + i * 2), -4 + (i * 37 % 9), Math.sin(i * 2.4) * (16 + i * 2), i, 1.6 + i % 3); this.clouds.push(c); }
     this.panel.mesh.position.set(0, 1.75, -2.6); this.panel.mesh.visible = false; this.g.add(this.panel.mesh); this.beam = new THREE.Mesh(new THREE.BoxGeometry(.006, .006, 1), new THREE.MeshBasicMaterial({ color: '#7df3ff' })); this.beam.visible = false; this.g.add(this.beam);
