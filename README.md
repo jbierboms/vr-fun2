@@ -42,7 +42,9 @@ Die Tests brauchen Chromium unter `/usr/bin/chromium-browser`. Der Test `p2p` br
 Auf GitHub unter *Settings → Pages → Source* „GitHub Actions“ wählen. `.github/workflows/pages.yml` baut und veröffentlicht dann bei jedem Push auf `main` oder `master`. Alternativ den Inhalt von `dist/` auf einen beliebigen statischen Webspace legen.
 
 ## Verbindung
-Die Spieler finden sich über öffentliche Nostr-Relays, danach läuft alles direkt zwischen den Browsern. In strengen Netzen (manche Firmen- und Mobilfunknetze) klappt das nur mit einem TURN-Server. Der lässt sich in `public/config.json` eintragen:
+Die Spieler finden sich über öffentliche Nostr-Relays, danach läuft alles direkt zwischen den Browsern. Lassen die Router keine direkte Verbindung zu, braucht es einen TURN-Server, der die Daten weiterleitet. Zwei Wege:
+- **Nur für dich:** im Spiel unter *Optionen → Verbindungshilfe (TURN)* eintragen und testen. Die Daten bleiben im Browser. Bei zwei Spielern reicht es, wenn einer von beiden das tut.
+- **Für alle Besucher:** in `public/config.json`:
 ```json
 {
   "turn": [{ "urls": "turn:turn.example.org:3478", "username": "name", "credential": "passwort" }],

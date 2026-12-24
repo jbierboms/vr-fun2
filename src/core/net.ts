@@ -4,11 +4,29 @@ export type Handler = (data: any, from: string) => void;
 export interface Transport { id: string; send(m: any, to?: string): void; leave(): void; mic?(s: MediaStream | null): void; ping?(id: string): Promise<number> }
 interface Cb { msg(m: any, from: string): void; join(id: string): void; leave(id: string): void; error(e: string): void; voice(id: string, s: MediaStream): void }
 
+const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+export interface TurnLogin { url: string; user: string; pass: string }
+export const turnLogin = (): TurnLogin => { try { return { url: '', user: '', pass: '', ...JSON.parse(localStorage.getItem('turn') ?? '{}') }; } catch { return { url: '', user: '', pass: '' }; } };
+export function saveTurn(t: TurnLogin) { if (t.url) localStorage.setItem('turn', JSON.stringify(t)); else localStorage.removeItem('turn'); }
+/** "host:port" oder volle turn:/turns:-Adresse. Ohne Angabe des Transports UDP und TCP versuchen. */
+export function turnServers(t: TurnLogin): RTCIceServer[] {
+  const u = t.url.trim(); if (!u) return []; const full = /^turns?:/i.test(u) ? u : 'turn:' + u, urls = /^turns:|transport=/i.test(full) ? [full] : [full + '?transport=udp', full + '?transport=tcp'];
+  return [{ urls, username: t.user.trim(), credential: t.pass.trim() }];
+}
+/** Fragt beim TURN-Server eine Weiterleitung an. true = Server und Zugangsdaten funktionieren. */
+export async function testTurn(t: TurnLogin): Promise<boolean> {
+  let pc: RTCPeerConnection | undefined;
+  try { pc = new RTCPeerConnection({ iceServers: turnServers(t), iceTransportPolicy: 'relay' }); const p = pc; p.createDataChannel('t');
+    const ok = new Promise<boolean>(r => { p.onicecandidate = e => { if (e.candidate?.candidate.includes(' typ relay')) r(true); }; setTimeout(() => r(false), 10000); }); await p.setLocalDescription(); return await ok;
+  } catch { return false; } finally { pc?.close(); }
+}
+
 /** Internet: WebRTC direkt zwischen den Browsern, Vermittlung ueber oeffentliche Nostr-Relays. */
 async function p2p(code: string, cb: Cb): Promise<Transport> {
   // Optional: public/config.json mit eigenen TURN-Servern oder Relays (siehe README)
   let cfg: { turn?: any[]; relays?: string[] } = {}; try { const r = await fetch('config.json'); if (r.ok) cfg = await r.json(); } catch { /* keine Datei noetig */ }
-  const room = joinRoom({ appId: APP_ID, password: code, ...(cfg.turn?.length ? { turnConfig: cfg.turn } : {}), ...(cfg.relays?.length ? { relayConfig: { urls: cfg.relays } } : {}) }, code);
+  const turn = [...(cfg.turn ?? []), ...turnServers(turnLogin())];
+  const room = joinRoom({ appId: APP_ID, password: code, rtcConfig: { iceServers: STUN }, ...(turn.length ? { turnConfig: turn } : {}), ...(cfg.relays?.length ? { relayConfig: { urls: cfg.relays } } : {}) }, code);
   const act = room.makeAction<any>('m'); let stream: MediaStream | null = null; const peers = new Set<string>();
   act.onMessage((d, c) => cb.msg(d, c.peerId));
   room.onPeerJoin(({ peerId }) => { peers.add(peerId); cb.join(peerId); if (stream) void room.addStream(stream, { target: peerId }); });

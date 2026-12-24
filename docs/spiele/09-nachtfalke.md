@@ -1,8 +1,10 @@
 # Nachtfalke
 
-**Art:** Koop · **Spieler:** 1 VR und 1–4 Drohnen am Handy oder PC · **Runde:** 8 Minuten
+**Art:** Koop · **Spieler:** 1 VR und 1–4 Drohnen am Handy oder PC · **Runde:** 10 Minuten
 
 Einsatz in einer nächtlichen Stadt. Einer kämpft am Boden, die anderen helfen aus der Luft.
+
+Die Stadt ist verwinkelt und jedes Mal anders: Querhäuser, Mauern und Container sperren Straßen, der Weg führt oft durch schmale Gassen, Höfe und ummauerte Parks. Alle Ziele bleiben immer erreichbar. Am Boden sieht man das kaum, die Drohne muss den Weg weisen.
 
 ## VR: die Einsatzkraft
 - Schaltet drei Störsender aus und läuft danach zum Hubschrauber.
@@ -14,6 +16,8 @@ Einsatz in einer nächtlichen Stadt. Einer kämpft am Boden, die anderen helfen 
 - Erkennt echte Störsender an der Wärme. Gebäude verdecken die Sicht, dann hilft Drehen.
 - Markiert Personen (für VR durch Wände sichtbar) und setzt Wegpunkte.
 - Nur sie sieht den Landeplatz.
+
+**Bord-MG:** Am PC rechte Maustaste (oder F) halten, am Handy den MG-Knopf halten und mit einem anderen Finger zielen. Es überhitzt nach gut 4 Sekunden Dauerfeuer und muss dann abkühlen. Häuser halten die Schüsse auf, Zivilisten können getroffen werden. Auf den eigenen Trupp feuert es nicht. Schüsse alarmieren Gegner in der Nähe.
 
 | Hilfe | Ladezeit | Wirkung |
 |---|---|---|
