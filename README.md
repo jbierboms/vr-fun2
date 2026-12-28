@@ -7,7 +7,7 @@ Neun asymmetrische Minispiele für den Browser: Eine Person spielt in VR, bis zu
 | Steinblick | Besucher im Museum | Statue, die sich nur ungesehen bewegt | gegeneinander |
 | Lebendes Zimmer | Bewohner mit Geistersauger | Geist in den Möbeln | gegeneinander |
 | Hand Gottes | zwei riesige Hände | kleiner Held | zusammen |
-| Riese gegen Wichtel | Riese | Wichtel | gegeneinander |
+| Riese gegen Mensch | Riese | Mensch mit Katapulten und Tunneln | gegeneinander |
 | Einbruch | Dieb | Hacker | zusammen |
 | Dungeon-Master 📱 | Held | Master mit Fallen und Monstern | gegeneinander |
 | Wer ist der Mensch? | sucht oder versteckt sich | versteckt sich oder sucht | gegeneinander |
@@ -36,7 +36,7 @@ tests/run.sh       # alle Tests, tests/run.sh hand:a nur einer
 ```
 WebXR und Mikrofon brauchen HTTPS (oder localhost). Mit `?local` in der Adresse verbinden sich Tabs desselben Browsers ohne Internet.
 `?touch` in der Adresse erzwingt die Handy-Steuerung, auch am PC.
-Die Tests brauchen Chromium unter `/usr/bin/chromium-browser`. Der Test `p2p` braucht Internet.
+Die Tests brauchen Chromium unter `/usr/bin/chromium-browser` (anderer Pfad: Umgebungsvariable `CHROMIUM`). Der Test `p2p` braucht Internet.
 
 ## Veröffentlichen auf GitHub Pages
 Auf GitHub unter *Settings → Pages → Source* „GitHub Actions“ wählen. `.github/workflows/pages.yml` baut und veröffentlicht dann bei jedem Push auf `main` oder `master`. Alternativ den Inhalt von `dist/` auf einen beliebigen statischen Webspace legen.
