@@ -71,18 +71,22 @@ export class VrPlayer {
       }
     }
     if (this.canMove && (mx || mz)) {
-      const f = this.fwd(); const y = Math.atan2(-f.x, -f.z), l = Math.min(1, Math.hypot(mx, mz)), sp = this.speed * (!xr && input.is('ShiftLeft') ? 1.35 : 1), d = V(mx, 0, mz).normalize().multiplyScalar(l * sp * dt).applyAxisAngle(V(0, 1, 0), y); rig.position.add(d); this.moved = l * sp;
+      const f = this.fwd(); const y = Math.atan2(-f.x, -f.z), l = Math.min(1, Math.hypot(mx, mz)), sp = this.speed * (!xr && input.is('ShiftLeft') ? 1.35 : 1), d = V(mx, 0, mz).normalize().multiplyScalar(l * sp * dt).applyAxisAngle(V(0, 1, 0), y); if (xr) this.slide(d); rig.position.add(d); this.moved = l * sp;
     }
-    // Kopf nicht durch Waende: Rig entsprechend verschieben
-    this.sync(); const p = V(this.head.x, this.floor, this.head.z), a = p.clone(); this.world?.pushOut(p, this.radius * Math.max(1, this.scale * .5), Math.max(.5, this.head.y - this.floor)); this.o.bounds?.(p); rig.position.x += p.x - a.x; rig.position.z += p.z - a.z; this.sync();
+    // Im Headset haelt nur auf, was auf Kopfhoehe ist: Ueber Tische beugen schiebt nicht weg. Am PC gilt der ganze Koerper.
+    this.sync(); const p = V(this.head.x, this.floor, this.head.z), a = p.clone(); if (xr) { p.y = this.head.y - .1 * this.scale; this.world?.pushOut(p, .1 * this.scale, .2 * this.scale, 0); } else this.solve(p); rig.position.x += p.x - a.x; rig.position.z += p.z - a.z; this.sync();
     if (xr) this.src.forEach((s, i) => { if (!s || s.handedness === 'none') return; const h = this.hands[s.handedness === 'right' ? 1 : 0]; this.grips[i].updateWorldMatrix(true, false); this.grips[i].matrixWorld.decompose(h.pos, h.quat, _s); });
     for (const h of this.hands) { h.track(dt, e.time); h.model.position.copy(h.pos); h.model.quaternion.copy(h.quat); h.model.visible = h.active && h.visible && !this.o.hideHands; }
   }
+  /** Schiebt den ganzen Koerper aus Hindernissen und in die erlaubte Flaeche */
+  private solve(p: THREE.Vector3) { this.world?.pushOut(p, this.radius * Math.max(1, this.scale * .5), Math.max(.5, this.head.y - this.floor)); this.o.bounds?.(p); return p; }
+  /** Laufen mit dem Stick: nie tiefer in ein Hindernis, aber immer wieder heraus, auch wenn man sich gerade darueber beugt */
+  private slide(d: THREE.Vector3) { const h = V(this.head.x, this.floor, this.head.z), q = h.clone().add(d), a = this.solve(h.clone()), b = this.solve(q.clone()), l = d.length(); if (b.distanceTo(q) > a.distanceTo(h) + 1e-6) d.copy(b.sub(a)).clampLength(0, l); }
   turn(a: number) { const r = this.e.rig, h = V(this.head.x, r.position.y, this.head.z); r.position.sub(h).applyAxisAngle(V(0, 1, 0), a).add(h); r.rotation.y += a; r.updateMatrixWorld(true); }
   private teleport(h: Hand, ay: number) {
     if (!settings.teleport || !this.canMove) { this.aim.visible = false; return; }
     if (ay < -.6) { const d = h.dir(), v = d.clone().multiplyScalar(6 * this.scale), p = h.pos.clone(), pts = [p.clone()]; this.tp = null; for (let i = 0; i < 40; i++) { v.y -= 9.8 * .05 * this.scale; const n = p.clone().addScaledVector(v, .05), s = n.clone().sub(p), l = s.length(); if (this.world && this.world.ray(p, s.clone().divideScalar(l), l) < l && n.y > this.floor + .1) break; p.copy(n); pts.push(p.clone()); if (p.y <= this.floor) { p.y = this.floor; this.tp = p.clone(); break; } } this.aim.geometry.dispose(); this.aim.geometry = new THREE.BufferGeometry().setFromPoints(pts); this.aim.visible = true; }
-    else if (this.aim.visible && ay > -.3) { this.aim.visible = false; if (this.tp) { this.e.rig.position.x += this.tp.x - this.head.x; this.e.rig.position.z += this.tp.z - this.head.z; audio.play('teleport', { vol: .4 }); this.e.rig.updateMatrixWorld(true); } this.tp = null; }
+    else if (this.aim.visible && ay > -.3) { this.aim.visible = false; if (this.tp) { this.solve(this.tp); this.e.rig.position.x += this.tp.x - this.head.x; this.e.rig.position.z += this.tp.z - this.head.z; audio.play('teleport', { vol: .4 }); this.e.rig.updateMatrixWorld(true); } this.tp = null; }
   }
   /** Netzformat: Kopf, linke Hand, rechte Hand, Griffbits */
   net() { const [l, r] = this.hands; return [...vArr(this.head), ...qArr(this.quat), ...vArr(l.pos), ...qArr(l.quat), ...vArr(r.pos), ...qArr(r.quat), +l.grip + 2 * +r.grip + 4 * +l.trig + 8 * +r.trig, r3(this.scale)]; }

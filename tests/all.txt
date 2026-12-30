@@ -1,1 +1,1 @@
-statue:a statue:b zimmer hand:a hand:b riese:a riese:b einbruch:a einbruch:b dungeon:a dungeon:b mensch:a mensch:b xr xrall:a xrall:b five:a five:b xrall:c five:c duell:a duell:b duell:c falke:a falke:b mg stadt gassen handy runes p2p turn:a turn:b
+statue:a statue:b zimmer hand:a hand:b riese:a riese:b einbruch:a einbruch:b dungeon:a dungeon:b mensch:a mensch:b xr xrall:a xrall:b five:a five:b nah xrall:c five:c duell:a duell:b duell:c falke:a falke:b mg stadt gassen handy runes p2p turn:a turn:b
