@@ -37,6 +37,7 @@ export class VrPlayer {
     else { r.rotation.y = 0; this.yaw = yaw; this.pitch = 0; r.position.set(x, y, z); }
     r.updateMatrixWorld(true); this.sync();
   }
+  /** Bei laufender Sitzung ist die Kopfpose erst nach dem naechsten Bild gueltig */ private fresh = 3; private seen = [false, false];
   private spot: [number, number, number, number] = [0, 0, 0, 0];
   private sync() { const c = this.e.camera; if (!this.e.inXR) { c.position.set(0, this.eye - this.crouch, 0); c.quaternion.setFromEuler(new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ')); } c.updateWorldMatrix(true, false); c.getWorldPosition(this.head); c.getWorldQuaternion(this.quat); }
   fwd(o = V()) { return o.set(0, 0, -1).applyQuaternion(this.quat); }
@@ -50,11 +51,11 @@ export class VrPlayer {
   update(dt: number) {
     const e = this.e, rig = e.rig, xr = e.inXR; let mx = 0, mz = 0; this.moved = 0;
     if (xr) {
-      if (e.xrFrames < 5) this.place(...this.spot); this.sync();
+      const fresh = e.xrFrames < 5 || this.fresh > 0; this.fresh--; if (fresh) this.place(...this.spot); this.sync();
       for (const h of this.hands) h.active = false;
       this.src.forEach((s, i) => {
         if (!s || s.handedness === 'none') return; const si = s.handedness === 'right' ? 1 : 0, h = this.hands[si], g = this.grips[i], gp = s.gamepad; if (!gp) return; h.active = true;
-        g.updateWorldMatrix(true, false); g.matrixWorld.decompose(h.pos, h.quat, _s); this.rays[i].updateWorldMatrix(true, false); this.rays[i].getWorldQuaternion(h.aimQ); this.rays[i].getWorldPosition(h.aimP); const b = gp.buttons; h.buttons(!!b[1] && b[1].value > .5, !!b[0] && b[0].value > .5, !!b[4]?.pressed, this.pa[si]); this.pa[si] = !!b[4]?.pressed;
+        g.updateWorldMatrix(true, false); g.matrixWorld.decompose(h.pos, h.quat, _s); this.rays[i].updateWorldMatrix(true, false); this.rays[i].getWorldQuaternion(h.aimQ); this.rays[i].getWorldPosition(h.aimP); const b = gp.buttons; h.buttons(!!b[1] && b[1].value > .5, !!b[0] && b[0].value > .5, !!b[4]?.pressed, this.pa[si]); /* noch gedrueckt vom Menue: kein neuer Druck */ if (!this.seen[si]) h.gripDown = h.trigDown = h.aDown = false; this.seen[si] = true; this.pa[si] = !!b[4]?.pressed;
         const ax = gp.axes[2] ?? gp.axes[0] ?? 0, ay = gp.axes[3] ?? gp.axes[1] ?? 0;
         if (si === 0) { if (Math.hypot(ax, ay) > .15 && !settings.teleport) { mx = ax; mz = ay; } }
         else { if (Math.abs(ax) > .6 && !this.snap) { this.snap = true; this.turn(-Math.sign(ax) * Math.PI / 6); } if (Math.hypot(ax, ay) < .3) this.snap = false; this.teleport(h, ay); }

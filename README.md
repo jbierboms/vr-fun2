@@ -27,6 +27,8 @@ Mit dem Handy: QR-Code in der Lobby scannen. Nach einer Bildschirmsperre verbind
 
 Im Headset: linker Stick läuft, rechter Stick dreht, Greiftaste greift, Trigger benutzt. Teleport statt Laufen gibt es in den Optionen.
 
+Nach dem Rollentausch bleibt der Headset-Spieler bei Steinblick, Lebendes Zimmer, Hand Gottes, Riese gegen Mensch und Wer ist der Mensch? in VR und spielt die PC-Rolle mit den Controllern: linker Stick läuft, rechter Stick dreht, Trigger rechts schießt, Greiftaste ist E, A springt, B ist F und Q, X wechselt die Gesten durch, Trigger links rennt oder zoomt. Die PC-Rollen der anderen vier Spiele laufen auf dem Bildschirm, dafür wird VR beendet.
+
 ## Entwickeln
 ```
 npm install

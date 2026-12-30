@@ -27,6 +27,7 @@ export class Engine {
   get inXR() { return this.renderer.xr.isPresenting; }
   resize() { if (this.inXR) return; const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = 70; this.camera.updateProjectionMatrix(); }
   async enterXR() { if (!navigator.xr || this.inXR) return; const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor'] }); await this.renderer.xr.setSession(s); }
+  async exitXR() { await this.renderer.xr.getSession()?.end(); }
   mood(m: Mood) {
     const u = (this.sky.material as THREE.ShaderMaterial).uniforms; u.a.value.set(m.top); u.b.value.set(m.bottom);
     this.scene.fog = m.fog ? new THREE.Fog(m.bottom, m.fog[0], m.fog[1]) : null; this.sun.intensity = m.sun ?? 2.2; this.sun.color.set(m.sunColor ?? '#fff1d6');

@@ -7,7 +7,7 @@ export class PcPlayer implements Body {
   constructor(public e: Engine, public world: World, o: PcOpt = {}) { this.o = { third: false, speed: 3.6, jump: 0, r: .3, h: 1.7, eye: 1.6, dist: 5, gravity: 18, step: 'step', sprint: 1.4, ...o }; this.r = this.o.r; this.h = this.o.h; this.dist = this.o.dist; }
   place(x: number, y: number, z: number, yaw = 0) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = this.face = yaw; this.pitch = this.o.third ? -.35 : 0; this.eyeY = y; }
   update(dt: number) {
-    const o = this.o, locked = input.locked || (window as any).__test; if (locked && this.canLook) { this.yaw -= input.mx * .0022 * input.sens; this.pitch = clamp(this.pitch - input.my * .0022 * input.sens, -1.45, o.third ? .6 : 1.45); }
+    const o = this.o, locked = input.locked || (window as any).__test, look = input.look; if (look) { look.used = true; if (this.canLook) { this.yaw += look.yaw; this.pitch = clamp(look.pitch, -1.45, 1.45); } } else if (locked && this.canLook) { this.yaw -= input.mx * .0022 * input.sens; this.pitch = clamp(this.pitch - input.my * .0022 * input.sens, -1.45, o.third ? .6 : 1.45); }
     const a = this.canMove ? input.axis() : { x: 0, y: 0 }, l = Math.hypot(a.x, a.y), sp = o.speed * this.speedMul * (input.is('ShiftLeft') ? o.sprint : 1), d = V(a.x, 0, -a.y); if (l) d.divideScalar(l).multiplyScalar(sp).applyAxisAngle(_y, this.yaw);
     const k = damp(this.ground ? 14 : 5, dt); this.vel.x += (d.x - this.vel.x) * k; this.vel.z += (d.z - this.vel.z) * k; this.coyote = this.ground ? .1 : this.coyote - dt; this.jumped = false;
     if (o.jump && this.canMove && this.coyote > 0 && input.pressed('Space')) { this.vel.y = o.jump; this.coyote = 0; this.ground = false; this.jumped = true; audio.play('jump', { vol: .4 }); }
